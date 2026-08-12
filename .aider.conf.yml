@@ -1,0 +1,3 @@
+model: gemini/gemini-flash-latest
+weak-model: gemini/gemini-flash-latest
+editor-model: gemini/gemini-flash-latest
