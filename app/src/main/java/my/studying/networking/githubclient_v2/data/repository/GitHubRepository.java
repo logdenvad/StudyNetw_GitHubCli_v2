@@ -23,10 +23,10 @@ public class GitHubRepository {
         apiService.listOrgRepos(org).enqueue(new Callback<List<Repository>>() {
             @Override
             public void onResponse(Call<List<Repository>> call, Response<List<Repository>> response) {
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
                 } else {
-                    callback.onError(new Exception("Response unsuccessful or empty"));
+                    callback.onError(new Exception("Response unsuccessful"));
                 }
             }
 
