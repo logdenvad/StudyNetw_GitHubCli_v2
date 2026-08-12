@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">GitHubClient_v2</string>
+    <string name="search">Search</string>
+    <string name="hint_org_name">Enter organization name</string>
+    <string name="no_description">No description message</string>
+    <string name="forked_from">Forked from:</string>
+    <string name="forks">Forks: %1$d</string>
+    <string name="watchers">Watchers: %1$d</string>
+    <string name="open_issues">Open Issues: %1$d</string>
 </resources>

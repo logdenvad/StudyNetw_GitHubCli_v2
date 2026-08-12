@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/repoListFragment">
+
+    <fragment
+        android:id="@+id/repoListFragment"
+        android:name="my.studying.networking.githubclient_v2.ui.repolist.RepoListFragment"
+        android:label="Repositories">
+        <action
+            android:id="@+id/action_repoList_to_repoDetails"
+            app:destination="@id/repoDetailsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/repoDetailsFragment"
+        android:name="my.studying.networking.githubclient_v2.ui.repodetails.RepoDetailsFragment"
+        android:label="Repository Details">
+        <argument
+            android:name="orgName"
+            app:argType="string" />
+        <argument
+            android:name="repoName"
+            app:argType="string" />
+    </fragment>
+
+</navigation>
