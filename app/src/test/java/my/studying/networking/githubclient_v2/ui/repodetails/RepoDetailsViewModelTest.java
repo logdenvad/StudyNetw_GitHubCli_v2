@@ -3,10 +3,11 @@ package my.studying.networking.githubclient_v2.ui.repodetails;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+import androidx.arch.core.executor.ArchTaskExecutor;
+import androidx.arch.core.executor.TaskExecutor;
 
+import org.junit.After;
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
 
 import my.studying.networking.githubclient_v2.data.model.Repository;
@@ -15,9 +16,6 @@ import my.studying.networking.githubclient_v2.data.repository.RepoCallback;
 import my.studying.networking.githubclient_v2.util.Resource;
 
 public class RepoDetailsViewModelTest {
-
-    @Rule
-    public InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
 
     private FakeGitHubRepository fakeRepository;
     private RepoDetailsViewModel viewModel;
@@ -41,8 +39,29 @@ public class RepoDetailsViewModelTest {
 
     @Before
     public void setUp() {
+        ArchTaskExecutor.getInstance().setDelegate(new TaskExecutor() {
+            @Override
+            public void executeOnDiskIO(Runnable runnable) {
+                runnable.run();
+            }
+
+            @Override
+            public void postToMainThread(Runnable runnable) {
+                runnable.run();
+            }
+
+            @Override
+            public boolean isMainThread() {
+                return true;
+            }
+        });
         fakeRepository = new FakeGitHubRepository();
         viewModel = new RepoDetailsViewModel(fakeRepository);
+    }
+
+    @After
+    public void tearDown() {
+        ArchTaskExecutor.getInstance().setDelegate(null);
     }
 
     @Test
