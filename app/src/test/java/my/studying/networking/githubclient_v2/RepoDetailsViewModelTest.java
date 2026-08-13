@@ -41,6 +41,19 @@ public class RepoDetailsViewModelTest {
     }
 
     @Test
+    public void loadRepoDetails_emitsLoadingStateInitially() {
+        viewModel.getRepoDetails().observeForever(observer);
+
+        viewModel.loadRepoDetails("square", "retrofit");
+
+        Resource<Repository> result = viewModel.getRepoDetails().getValue();
+        assertNotNull(result);
+        assertEquals(Resource.Status.LOADING, result.getStatus());
+
+        viewModel.getRepoDetails().removeObserver(observer);
+    }
+
+    @Test
     public void loadRepoDetails_success_postsSuccessState() {
         viewModel.getRepoDetails().observeForever(observer);
 

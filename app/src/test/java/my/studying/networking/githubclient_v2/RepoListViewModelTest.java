@@ -42,6 +42,19 @@ public class RepoListViewModelTest {
     }
 
     @Test
+    public void searchOrg_emitsLoadingStateInitially() {
+        viewModel.getRepos().observeForever(observer);
+
+        viewModel.searchOrg("square");
+
+        Resource<List<Repository>> result = viewModel.getRepos().getValue();
+        assertNotNull(result);
+        assertEquals(Resource.Status.LOADING, result.getStatus());
+
+        viewModel.getRepos().removeObserver(observer);
+    }
+
+    @Test
     public void searchOrg_success_postsSuccessState() {
         viewModel.getRepos().observeForever(observer);
 
