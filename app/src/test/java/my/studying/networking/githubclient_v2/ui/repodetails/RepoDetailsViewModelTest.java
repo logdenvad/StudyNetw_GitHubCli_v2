@@ -8,11 +8,6 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 
 import my.studying.networking.githubclient_v2.data.model.Repository;
 import my.studying.networking.githubclient_v2.data.repository.GitHubRepository;
@@ -24,18 +19,30 @@ public class RepoDetailsViewModelTest {
     @Rule
     public InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
 
-    @Mock
-    private GitHubRepository mockRepository;
-
-    @Captor
-    private ArgumentCaptor<RepoCallback<Repository>> callbackCaptor;
-
+    private FakeGitHubRepository fakeRepository;
     private RepoDetailsViewModel viewModel;
+
+    static class FakeGitHubRepository extends GitHubRepository {
+        String lastOrg;
+        String lastRepo;
+        RepoCallback<Repository> lastCallback;
+
+        public FakeGitHubRepository() {
+            super(null);
+        }
+
+        @Override
+        public void getRepoDetails(String org, String repo, RepoCallback<Repository> callback) {
+            this.lastOrg = org;
+            this.lastRepo = repo;
+            this.lastCallback = callback;
+        }
+    }
 
     @Before
     public void setUp() {
-        MockitoAnnotations.openMocks(this);
-        viewModel = new RepoDetailsViewModel(mockRepository);
+        fakeRepository = new FakeGitHubRepository();
+        viewModel = new RepoDetailsViewModel(fakeRepository);
     }
 
     @Test
@@ -55,7 +62,7 @@ public class RepoDetailsViewModelTest {
     public void loadRepoDetails_success_emitsSuccessResource() {
         String org = "octocat";
         String repoName = "Hello-World";
-        Repository mockRepo = Mockito.mock(Repository.class);
+        Repository dummyRepo = new Repository();
 
         viewModel.loadRepoDetails(org, repoName);
 
@@ -63,13 +70,16 @@ public class RepoDetailsViewModelTest {
         assertNotNull(loadingResource);
         assertEquals(Resource.Status.LOADING, loadingResource.status);
 
-        Mockito.verify(mockRepository).getRepoDetails(Mockito.eq(org), Mockito.eq(repoName), callbackCaptor.capture());
-        callbackCaptor.getValue().onSuccess(mockRepo);
+        assertEquals(org, fakeRepository.lastOrg);
+        assertEquals(repoName, fakeRepository.lastRepo);
+        assertNotNull(fakeRepository.lastCallback);
+
+        fakeRepository.lastCallback.onSuccess(dummyRepo);
 
         Resource<Repository> successResource = viewModel.getRepoDetails().getValue();
         assertNotNull(successResource);
         assertEquals(Resource.Status.SUCCESS, successResource.status);
-        assertEquals(mockRepo, successResource.data);
+        assertEquals(dummyRepo, successResource.data);
     }
 
     @Test
@@ -79,8 +89,11 @@ public class RepoDetailsViewModelTest {
 
         viewModel.loadRepoDetails(org, repoName);
 
-        Mockito.verify(mockRepository).getRepoDetails(Mockito.eq(org), Mockito.eq(repoName), callbackCaptor.capture());
-        callbackCaptor.getValue().onError(new Exception("Network error"));
+        assertEquals(org, fakeRepository.lastOrg);
+        assertEquals(repoName, fakeRepository.lastRepo);
+        assertNotNull(fakeRepository.lastCallback);
+
+        fakeRepository.lastCallback.onError(new Exception("Network error"));
 
         Resource<Repository> errorResource = viewModel.getRepoDetails().getValue();
         assertNotNull(errorResource);

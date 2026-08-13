@@ -8,11 +8,6 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,18 +22,28 @@ public class RepoListViewModelTest {
     @Rule
     public InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
 
-    @Mock
-    private GitHubRepository mockRepository;
-
-    @Captor
-    private ArgumentCaptor<RepoCallback<List<Repository>>> callbackCaptor;
-
+    private FakeGitHubRepository fakeRepository;
     private RepoListViewModel viewModel;
+
+    static class FakeGitHubRepository extends GitHubRepository {
+        String lastOrg;
+        RepoCallback<List<Repository>> lastCallback;
+
+        public FakeGitHubRepository() {
+            super(null);
+        }
+
+        @Override
+        public void listOrgRepos(String org, RepoCallback<List<Repository>> callback) {
+            this.lastOrg = org;
+            this.lastCallback = callback;
+        }
+    }
 
     @Before
     public void setUp() {
-        MockitoAnnotations.openMocks(this);
-        viewModel = new RepoListViewModel(mockRepository);
+        fakeRepository = new FakeGitHubRepository();
+        viewModel = new RepoListViewModel(fakeRepository);
     }
 
     @Test
@@ -65,8 +70,10 @@ public class RepoListViewModelTest {
         assertNotNull(loadingResource);
         assertEquals(Resource.Status.LOADING, loadingResource.status);
 
-        Mockito.verify(mockRepository).listOrgRepos(Mockito.eq(org), callbackCaptor.capture());
-        callbackCaptor.getValue().onSuccess(dummyList);
+        assertEquals(org, fakeRepository.lastOrg);
+        assertNotNull(fakeRepository.lastCallback);
+
+        fakeRepository.lastCallback.onSuccess(dummyList);
 
         Resource<List<Repository>> successResource = viewModel.getRepos().getValue();
         assertNotNull(successResource);
@@ -80,8 +87,10 @@ public class RepoListViewModelTest {
 
         viewModel.searchOrg(org);
 
-        Mockito.verify(mockRepository).listOrgRepos(Mockito.eq(org), callbackCaptor.capture());
-        callbackCaptor.getValue().onError(new Exception("Network error"));
+        assertEquals(org, fakeRepository.lastOrg);
+        assertNotNull(fakeRepository.lastCallback);
+
+        fakeRepository.lastCallback.onError(new Exception("Network error"));
 
         Resource<List<Repository>> errorResource = viewModel.getRepos().getValue();
         assertNotNull(errorResource);
